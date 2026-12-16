@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>百人一首 覚え方サイト</title>
+<style>
+:root{--ink:#2b2118;--red:#a8322d;--gold:#b08d3c;--paper:#f6efe0;--card:#fffaf0;--line:#d9c9a3}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--ink);font-family:"Yu Mincho","Hiragino Mincho ProN","Noto Serif JP",serif;line-height:1.7;
+ background-color:var(--paper);
+ background-image:radial-gradient(circle at 10% 10%,rgba(168,50,45,.07),transparent 40%),radial-gradient(circle at 90% 80%,rgba(176,141,60,.12),transparent 45%),
+ repeating-linear-gradient(45deg,rgba(176,141,60,.06) 0 2px,transparent 2px 22px),repeating-linear-gradient(-45deg,rgba(176,141,60,.06) 0 2px,transparent 2px 22px);
+ background-attachment:fixed;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{text-align:center;padding:22px 12px 8px}
+h1{margin:0;font-size:clamp(1.5rem,5vw,2.4rem);letter-spacing:.35em;color:var(--red)}
+header p{margin:4px 0 0;font-size:.9rem;color:#6b5a45}
+nav{display:flex;justify-content:center;gap:6px;padding:10px 8px;position:sticky;top:0;z-index:5;background:linear-gradient(var(--paper) 75%,transparent)}
+nav button{font:inherit;font-size:1rem;padding:9px 18px;border:1.5px solid var(--red);background:var(--card);color:var(--red);border-radius:6px 6px 0 0;cursor:pointer}
+nav button.on{background:var(--red);color:#fff}
+nav button.soon{border-style:dashed;opacity:.5;cursor:not-allowed}
+main{max-width:1100px;margin:0 auto;padding:8px 12px 40px}
+.panel{display:none}.panel.on{display:block}
+.tools{background:rgba(255,250,240,.9);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:14px}
+#q{width:100%;font:inherit;font-size:1rem;padding:11px 14px;border:1.5px solid var(--gold);border-radius:8px;background:#fff}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+.row button{font:inherit;font-size:.9rem;padding:6px 12px;border:1px solid var(--gold);background:#fff;border-radius:999px;cursor:pointer;color:var(--ink)}
+.row button.on{background:var(--gold);color:#fff}
+.row label{display:flex;align-items:center;gap:5px;font-size:.9rem;margin-right:10px;cursor:pointer}
+.row input{width:18px;height:18px;accent-color:var(--red)}
+#count{font-size:.85rem;color:#6b5a45;margin:0 0 8px}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--red);border-radius:8px;padding:14px 14px 12px 62px;box-shadow:0 2px 6px rgba(80,50,20,.12)}
+.num{position:absolute;left:10px;top:12px;width:42px;height:42px;display:grid;place-items:center;background:var(--red);color:#fff;font-weight:bold;border-radius:6px;font-size:1.05rem}
+.k{font-size:1.1rem;font-weight:bold}.h{font-size:.9rem;color:#6b5a45;margin-top:2px}
+.m{margin-top:8px;padding:6px 10px;background:#f3e3b8;border-radius:6px;font-size:.95rem}
+.m::before{content:"覚え方 ";font-size:.75rem;color:var(--red);font-weight:bold}
+mark{background:#ffe27a;padding:0 1px}
+.none{grid-column:1/-1;text-align:center;padding:30px;color:#6b5a45}
+.ver{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:8px;padding:12px 16px;margin-bottom:12px}
+.ver h3{margin:0 0 4px;color:var(--red)}.ver h3 small{color:#6b5a45;font-weight:normal;margin-left:8px}
+.ver ul{margin:0;padding-left:1.3em}
+.pt{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--red);border-radius:8px;padding:12px 14px;margin-bottom:14px;box-shadow:0 2px 6px rgba(80,50,20,.12)}
+.pt h3{margin:0 0 4px;font-size:1.1rem;color:var(--red)}.pt p{margin:2px 0 8px;font-size:.95rem}
+.pt .scroll{overflow-x:auto}.pt table{width:100%;border-collapse:collapse;font-size:1rem}
+.pt th{background:#f3e3b8;font-size:.8rem;padding:5px;text-align:left}.pt td{padding:7px 8px;border-bottom:1px dashed var(--line)}
+.old{color:#a8322d;font-weight:bold}.new{color:#1f6b45;font-weight:bold}.arw{color:#999;text-align:center}
+.tip{background:#f3e3b8;border-radius:6px;padding:6px 10px;margin-top:6px;font-size:.95rem}
+@media(max-width:480px){#list{grid-template-columns:1fr}nav button{padding:9px 12px;font-size:.9rem}}
+</style>
+</head>
+<body>
+<header><h1>百人一首</h1><p>覚え方まとめ</p></header>
+<nav>
+ <button class="on" data-t="list">覚え方一覧</button>
+ <button class="soon" disabled title="近日公開">クイズ</button>
+ <button data-t="point">読み手のポイント</button>
+ <button data-t="log">更新内容</button>
+</nav>
+<main>
+<section id="list-p" class="panel on">
+ <div class="tools">
+  <input id="q" type="search" placeholder="検索（番号・漢字・ひらがな・覚え方メモ）">
+  <div class="row" id="ranges"></div>
+  <div class="row">
+   <label><input type="checkbox" id="sk" checked>漢字</label>
+   <label><input type="checkbox" id="sh" checked>ひらがな</label>
+   <label><input type="checkbox" id="sm" checked>覚え方メモ</label>
+  </div>
+ </div>
+ <p id="count"></p>
+ <div id="list"></div>
+</section>
+<section id="point-p" class="panel"><div id="pt"></div></section>
+<section id="log-p" class="panel"><div id="log">読み込み中…</div></section>
+</main>
+<script>
+/* ===== 歌データ：11番以降はこの下に同じ形式で追加（最後以外の行末にカンマ） ===== */
+const hyakuninData = [
+  { id: 1, kanji: "秋の田の かりほの庵の 苫をあらみ わが衣手は 露にぬれつつ", hira: "あきのたの かりほのいほの とまをあらみ わがころもでは つゆにぬれつつ", memo: "秋の 露にぬれつつ" },
+  { id: 2, kanji: "春すぎて 夏来にけらし 白妙の 衣ほすてふ 天の香具山", hira: "はるすぎて なつきにけらし しろたへの ころもほすてふ あまのかぐやま", memo: "春過ぎて 衣ほす" },
+  { id: 3, kanji: "あしびきの 山鳥の尾の しだり尾の ながながし夜を ひとりかも寝む", hira: "あしびきの やまどりのをの しだりをの ながながしよを ひとりかもねむ", memo: "足が 長々しい" },
+  { id: 4, kanji: "田子の浦に うち出でてみれば 白妙の 富士の高嶺に 雪は降りつつ", hira: "たごのうらに うちいでてみれば しろたへの ふじのたかねに ゆきはふりつつ", memo: "田子の浦 富士山" },
+  { id: 5, kanji: "奥山に 紅葉踏みわけ 鳴く鹿の 声きく時ぞ 秋は悲しき", hira: "おくやまに もみぢふみわけ なくしかの こゑきくときぞ あきはかなしき", memo: "奥山君の 声を聞く" },
+  { id: 6, kanji: "かささぎの 渡せる橋に おく霜の 白きをみれば 夜ぞふけにける", hira: "かささぎの わたせるはしに おくしもの しろきをみれば よぞふけにける", memo: "鎌が 白い" },
+  { id: 7, kanji: "天の原 ふりさけ見れば 春日なる 三笠の山に 出でし月かも", hira: "あまのはら ふりさけみれば かすがなる みかさのやまに いでしつきかも", memo: "天野 みか" },
+  { id: 8, kanji: "わが庵は 都のたつみ しかぞ住む 世をうぢ山と 人はいふなり", hira: "わがいはは みやこのたつみ しかぞすむ よをうぢやまと ひとはいふなり", memo: "わがいはほ 宇治山" },
+  { id: 9, kanji: "花の色は うつりにけりな いたづらに わが身世にふる ながめせしまに", hira: "はなのいろは うつりにけりな いたづらに わがみよにふる ながめせしまに", memo: "花の わが身よ" },
+  { id: 10, kanji: "これやこの 行くも帰るも 別れては 知るも知らぬも 逢坂の関", hira: "これやこの ゆくもかへるも わかれては しるもしらぬも あふさかのせき", memo: "これや 知る？" },
+  { id: 11, kanji: "わたの原 八十島かけて 漕ぎ出でぬと 人には告げよ 海人の釣舟", hira: "わたのはら やそしまかけて こぎいでぬと ひとにはつげよ あまのつりぶね", memo: "やそしまさんに つげよ" },
+  { id: 12, kanji: "天つ風 雲の通ひ路 吹きとぢよ をとめの姿 しばしとどめむ", hira: "あまつかぜ くものかよひぢ ふきとぢよ をとめのすがた しばしとどめむ", memo: "あまつ風 を止める" },
+  { id: 13, kanji: "筑波嶺の 峰より落つる みなの川 恋ぞつもりて 淵となりぬる", hira: "つくばねの みねよりおつる みなのがは こひぞつもりて ふちとなりぬる", memo: "つくばねの 恋ぞ" },
+  { id: 14, kanji: "陸奥の しのぶもぢずり 誰ゆゑに 乱れそめにし われならなくに", hira: "みちのくの しのぶもぢずり たれゆゑに みだれそめにし われならなくに", memo: "道が 乱れわれ泣く" },
+  { id: 15, kanji: "君がため 春の野に出でて 若菜つむ わが衣手に 雪は降りつつ", hira: "きみがため はるののにいでて わかなつむ わがころもでに ゆきはふりつつ", memo: "きみがため はるは ゆきはるふる" },
+  { id: 16, kanji: "立ち別れ いなばの山の 峰に生ふる まつとし聞かば 今帰り来む", hira: "たちわかれ いなばのやまの みねにおふる まつとしきかば いまかへりこむ", memo: "立ち別れ 松と" },
+  { id: 17, kanji: "ちはやぶる 神代も聞かず 竜田川 からくれなゐに 水くくるとは", hira: "ちはやぶる かみよもきかず たつたがは からくれなゐに みづくくるとは", memo: "ちはやふる からくれない" },
+  { id: 18, kanji: "住の江の 岸に寄る波 よるさへや 夢の通ひ路 人目よくらむ", hira: "すみのえの きしによるなみ よるさへや ゆめのかよひぢ ひとめよくらむ", memo: "昔の 夢" },
+  { id: 19, kanji: "難波潟 みじかき芦の ふしの間も 逢はでこの世を 過ぐしてよとや", hira: "なにはがた みじかきあしの ふしのまも あはでこのよを すぐしてよとや", memo: "難波潟 逢はで" },
+  { id: 20, kanji: "わびぬれば 今はた同じ 難波なる みをつくしても 逢はむとぞ思ふ", hira: "わびぬれば いまはたおなじ なにはなる みをつくしても あはむとぞおもふ", memo: "わびぬれば みをつくしてもあはむ" },
+  { id: 21, kanji: "今来むと 言ひしばかりに 長月の 有明の月を 待ち出でつるかな", hira: "いまこむと いひしばかりに ながつきの ありあけのつきを まちいでつるかな", memo: "今来む ありあけ" },
+  { id: 22, kanji: "吹くからに 秋の草木の しをるれば むべ山風を 嵐といふらむ", hira: "ふくからに あきのくさきの しをるれば むべやまかぜを あらしといふらむ", memo: "吹く 山風" },
+  { id: 23, kanji: "月見れば 千々にものこそ 悲しけれ わが身ひとつの 秋にはあらねど", hira: "つきみれば ちぢにものこそ かなしけれ わがみひとつの あきにはあらねど", memo: "月見る わが身ひとつ" },
+  { id: 24, kanji: "このたびは 幣もとりあへず 手向山 紅葉の錦 神のまにまに", hira: "このたびは ぬさもとりあへず たむけやま もみぢのにしき かみのまにまに", memo: "この もみぢ" },
+  { id: 25, kanji: "名にし負はば 逢坂山の さねかづら 人に知られで くるよしもがな", hira: "なにしおはば あふさかやまの さねかづら ひとにしられで くるよしもがな", memo: "何時 人に知られ" },
+  { id: 26, kanji: "小倉山 峰のもみぢ葉 心あらば 今ひとたびの みゆき待たなむ", hira: "をぐらやま みねのもみぢば こころあらば いまひとたびの みゆきまたなむ", memo: "おぐら みゆき" },
+  { id: 27, kanji: "みかの原 わきて流るる いづみ川 いつ見きとてか 恋しかるらむ", hira: "みかのはら わきてながるる いづみがは いつみきとてか こひしかるらむ", memo: "みかの いつか" },
+  { id: 28, kanji: "山里は 冬ぞさびしさ まさりける 人目も草も かれぬと思へば", hira: "やまざとは ふゆぞさびしさ まさりける ひとめもくさも かれぬとおもへば", memo: "山ざとは 一目見たい" },
+  { id: 29, kanji: "心当てに 折らばや折らむ 初霜の おきまどはせる 白菊の花", hira: "こころあてに をらばやをらむ はつしもの おきまどはせる しらぎくのはな", memo: "心当てに 置き" },
+  { id: 30, kanji: "有明の つれなく見えし 別れより 暁ばかり 憂きものはなし", hira: "ありあけの つれなくみえし わかれより あかつきばかり うきものはなし", memo: "ありあけの あかつき" },
+  { id: 31, kanji: "朝ぼらけ 有明の月と 見るまでに 吉野の里に 降れる白雪", hira: "あさぼらけ ありあけのつきと みるまでに よしののさとに ふれるしらゆき", memo: "ありあけのあさ よしののさとに" },
+  { id: 32, kanji: "山川に 風のかけたる しがらみは 流れもあへぬ 紅葉なりけり", hira: "やまがわに かぜのかけたる しがらみは ながれもあへぬ もみぢなりけり", memo: "山がわに 流れる" },
+  { id: 33, kanji: "ひさかたの 光のどけき 春の日に しづ心なく 花の散るらむ", hira: "ひさかたの ひかりのどけき はるのひに しづごころなく はなのちるらむ", memo: "久方の 静心" },
+  { id: 34, kanji: "誰をかも 知る人にせむ 高砂の 松も昔の 友ならなくに", hira: "たれをかも しるひとにせむ たかさごの まつもむかしの ともならなくに", memo: "誰を 待つとも昔" },
+  { id: 35, kanji: "人はいさ 心も知らず ふるさとは 花ぞ昔の 香ににほひける", hira: "ひとはいさ こころもしらず ふるさとは はなぞむかしの かのにほひける", memo: "人は 花ぞ" },
+  { id: 36, kanji: "夏の夜は まだ宵ながら 明けぬるを 雲のいづこに 月宿るらむ", hira: "なつのよは まだよひながら あけぬるを くものいづこに つきやどるらむ", memo: "夏の 雲" },
+  { id: 37, kanji: "白露に 風の吹きしく 秋の野は つらぬきとめぬ 玉ぞ散りける", hira: "しらつゆに かぜのふきしく あきののは つらぬきとめぬ たまぞちりける", memo: "白露を つらぬく" },
+  { id: 38, kanji: "忘らるる 身をば思はず 誓ひてし 人の命の 惜しくもあるかな", hira: "わすらるる みをばおもはず ちかひてし ひとのいのちの をしくもあるかな", memo: "わすらるる ひと のいのち" },
+  { id: 39, kanji: "浅茅生の 小野の篠原 しのぶれど あまりてなどか 人の恋しき", hira: "あさじふの をののしのはら しのぶれど あまりてなどか ひとのこひしき", memo: "朝十の 余り" },
+  { id: 40, kanji: "しのぶれど 色に出でにけり わが恋は ものや思ふと 人の問ふまで", hira: "しのぶれど いろにいでにけり わがこひは ものやおもふと ひとのとふまで", memo: "忍ぶ 者" },
+  { id: 41, kanji: "恋すてふ わが名はまだき 立ちにけり 人知れずこそ 思ひそめしか", hira: "こひすてふ わがなはまだき たちにけり ひとしれずこそ おもひそめしか", memo: "こひすてふは ひとしれず" },
+  { id: 42, kanji: "契りきな かたみに袖を しぼりつつ 末の松山 波越さじとは", hira: "ちぎりきな かたみにそでを しぼりつつ すゑのまつやま なみこさじとは", memo: "ちぎりきな すえのまつ" },
+  { id: 43, kanji: "逢ひ見ての のちの心に くらぶれば 昔はものを 思はざりけり", hira: "あひみての のちのこころに くらぶれば むかしはものを おもはざりけり", memo: "愛は 昔" },
+  { id: 44, kanji: "逢ふことの 絶えてしなくは なかなかに 人をも身をも 恨みざらまし", hira: "あふことの たえてしなくは なかなかに ひともをみをも うらみざらまし", memo: "会う事 人を" },
+  { id: 45, kanji: "あはれとも いふべき人は 思ほえで 身のいたづらに なりぬべきかな", hira: "あはれとも いふべきひとは おもほえで みのいたづらに なりぬべきかな", memo: "あはれいた いたずら" },
+  { id: 46, kanji: "由良のとを 渡る舟人 かぢを絶え ゆくへも知らぬ 恋の道かな", hira: "ゆらのとを わたるふなびと かぢをたえ ゆくへもしらぬ こひのみちかな", memo: "ゆら 恋は ゆく" },
+  { id: 47, kanji: "八重むぐら しげれる宿の さびしきに 人こそ見えね 秋は来にけり", hira: "やへむぐら しげれるやどの さびしきに ひとこそみえね あきはきにけり", memo: "八重？ 人こそ三重ね" },
+  { id: 48, kanji: "風をいたみ 岩うつ波の おのれのみ くだけてものを 思ふころかな", hira: "かぜをいたみ いはうつなみの おのれのみ くだけてものを おもふころかな", memo: "風を くだく" },
+  { id: 49, kanji: "みかきもり 衛士のたく火の 夜は燃え 昼は消えつつ ものをこそ思へ", hira: "みかきもり ゑじのたくひの よはもえ ひるはきえつつ ものをこそおもへ", memo: "ミカキ衛士 夜は消え" },
+  { id: 50, kanji: "君がため 惜しからざりし 命さへ 長くもがなと 思ひけるかな", hira: "きみがため をしからざりし いのちさへ ながくもがなと おもひけるかな", memo: "きみがためを ながく" },
+  { id: 51, kanji: "かくとだに えやはいぶきの さしも草 さしも知らじな 燃ゆる思ひを", hira: "かくとだに えやはいぶきの さしもぐさ さしもしらじな もゆるおもひを", memo: "書くと 刺し" },
+  { id: 52, kanji: "明けぬれば 暮るるものとは 知りながら なほうらめしき 朝ぼらけかな", hira: "あけぬれば くるるものとは しりながら なほうらめしき あさぼらけかな", memo: "開けぬ お恨めし" },
+  { id: 53, kanji: "嘆きつつ ひとり寝る夜の 明くる間は いかに久しき ものとかは知る", hira: "なげきつつ ひとりぬるよの あくるまは いかにひさしき ものとかはしる", memo: "なげきつつ いか" },
+  { id: 54, kanji: "忘れじの 行く末までは かたければ 今日をかぎりの 命ともがな", hira: "わすれじの ゆくすゑまでは かたければ けふをかぎりの いのちともがな", memo: "忘れじ けふを" },
+  { id: 55, kanji: "滝の音は 絶えて久しく なりぬれど 名こそ流れて なほ聞こえけれ", hira: "たきのおとは たえてひさしく なりぬれど なこそながれて なほきこえけれ", memo: "滝の そこを流れる" },
+  { id: 56, kanji: "あらざらむ この世のほかの 思ひ出に 今ひとたびの 逢ふこともがな", hira: "あらざらむ このよのほかの おもひでに いまひとたびの あふこともがな", memo: "あらざ あらに" },
+  { id: 57, kanji: "めぐり逢ひて 見しやそれとも わかぬ間に 雲がくれにし 夜半の月かな", hira: "めぐりあひて みしやそれとも わかぬまに くもがくれにし よはのつきかな", memo: "めぐりあい 雲がかくれる" },
+  { id: 58, kanji: "有馬山 猪名の笹原 風吹けば いでそよ人を 忘れやはする", hira: "ありまやま ゐなのささはら かぜふけば いでそよひとを わすれやはする", memo: "有馬は、いーで" },
+  { id: 59, kanji: "やすらはで 寝なましものを さ夜ふけて かたぶくまでの 月を見しかな", hira: "やすらはで ねなましものを さよふけて かたぶくまでの つきをみしかな", memo: "やすらは 傾く" },
+  { id: 60, kanji: "大江山 いく野の道の 遠ければ まだふみも見ず 天の橋立", hira: "おほえやま いくののみちの とほければ まだふみもみず あまのはしだて", memo: "大江 まだふみみ" },
+  { id: 61, kanji: "いにしへの 奈良の都の 八重桜 けふ九重に にほひぬるかな", hira: "いにしへの ならのみやこの やへざくら けふここのへに にほひぬるかな", memo: "いにしへの けふここ" },
+  { id: 62, kanji: "夜をこめて 鳥のそら音は はかるとも よに逢坂の 関はゆるさじ", hira: "よをこめて とりのそらねは はかるとも よにあふさかの せきはゆるさじ", memo: "よこめても 関は許さん" },
+  { id: 63, kanji: "今はただ 思ひ絶えなむ とばかりを 人づてならで 言ふよしもがな", hira: "いまはただ おもひたえなむ とばかりを ひとつてならで いふよしもがな", memo: "今は 人づてなら" },
+  { id: 64, kanji: "朝ぼらけ 宇治の川霧 たえだえに あらはれわたる 瀬々の網代木", hira: "あさぼらけ うぢのかはぎり たえだえに あらはれわたる せぜのあじろぎ", memo: "うじの川が 現れる" },
+  { id: 65, kanji: "恨みわび ほさぬ袖だに あるものを 恋に朽ちなむ 名こそ惜しけれ", hira: "うらみわび ほさぬそでだに あるものを こひにくちなむ なこそをしけれ", memo: "恨み 恋に朽ちる" },
+  { id: 66, kanji: "もろともに あはれと思へ 山桜 花よりほかに 知る人もなし", hira: "もろともに あはれとおもへ やまざくら はなよりほかに しるひともなし", memo: "もろ友に 花よ" },
+  { id: 67, kanji: "春の夜の 夢ばかりなる 手枕に かひなく立たむ 名こそ惜しけれ", hira: "はるのよの ゆめばかりなる たまくらに かひなくたたむ なこそをしけれ", memo: "春の かい" },
+  { id: 68, kanji: "心にも あらでうき世に ながらへば 恋しかるべき 夜半の月かな", hira: "こころにも あらでうきよに ながらへば こひしかるべき よはのつきかな", memo: "心に 小石" },
+  { id: 69, kanji: "嵐吹く 三室の山の もみぢ葉は 竜田の川の 錦なりけり", hira: "あらしふく みむろのやまの もみぢばは たつたのかはの にしきなりけり", memo: "嵐が 立つ" },
+  { id: 70, kanji: "さびしさに 宿を立ち出でて ながむれば いづこも同じ 秋の夕暮", hira: "さびしさに やどをたちいでて ながむれば いづこもおなじ あきのゆふぐれ", memo: "さびしい 伊勢" },
+  { id: 71, kanji: "夕されば 門田の稲葉 おとづれて 芦のまろやに 秋風ぞ吹く", hira: "ゆふされば かどたのいなば おとづれて あしのまろやに あきかぜぞふく", memo: "夕 かど" },
+  { id: 72, kanji: "音に聞く 高師の浜の あだ波は かけじや袖の ぬれもこそすれ", hira: "おとにきく たかしのはまの あだなみは かけじやそでの ぬれもこそすれ", memo: "音に聞く 聞け" },
+  { id: 73, kanji: "高砂の 尾上の桜 咲きにけり 外山の霞 立たずもあらなむ", hira: "たかさごの をのへのさくら さきにけり とやまのかすみ たたずもあらなむ", memo: "高砂の 戸" },
+  { id: 74, kanji: "憂かりける 人を初瀬の 山おろしよ はげしかれとは 祈らぬものを", hira: "うかりける ひとをはつせの やまおろしよ はげしかれとは いのらぬものを", memo: "うれている ハゲ" },
+  { id: 75, kanji: "契りおきし させもが露を 命にて あはれ今年の 秋もいぬめり", hira: "ちぎりおきし させもがつゆを いのちにて あはれことしの あきもいぬめり", memo: "ちぎりおきし あはれ" },
+  { id: 76, kanji: "わたの原 漕ぎ出でてみれば 久方の 雲井にまがふ 沖つ白波", hira: "わたのはら こぎいでてみれば ひさかたの くもゐにまがふ おきつしらなみ", memo: "こぎでてみれば しらなみ" },
+  { id: 77, kanji: "瀬をはやみ 岩にせかるる 滝川の われても末に 逢はむとぞ思ふ", hira: "せをはやみ いはにせかるる たきがはの われてもすゑに あはむとぞおもふ", memo: "せが 割れる" },
+  { id: 78, kanji: "淡路島 かよふ千鳥の 鳴く声に 幾夜ねざめぬ 須磨の関守", hira: "あはぢしま かよふちどりの なくこゑに いくよねざめぬ すまのせきもり", memo: "淡路島に 行くよ" },
+  { id: 79, kanji: "秋風に たなびく雲の 絶え間より もれ出づる月の 影のさやけさ", hira: "あきかぜに たなびくくもの たえまより もれいづるつきの かげのさやけさ", memo: "秋風が もれる" },
+  { id: 80, kanji: "長からむ 心も知らず 黒髪の 乱れてけさは ものをこそ思へ", hira: "ながからむ こころもしらず くろかみの みだれてけさは ものをこそおもへ", memo: "長からん 乱れわけて" },
+  { id: 81, kanji: "ほととぎす 鳴きつる方を ながむれば ただ有明の 月ぞ残れる", hira: "ほととぎす なきつるかたを ながむれば ただありあけの つきぞのこれる", memo: "ほととぎすは ただ" },
+  { id: 82, kanji: "思ひわび さても命は あるものを 憂きにたへぬは 涙なりけり", hira: "おもひわび さてもいのちは あるものを うきにたへぬは なみだなりけり", memo: "思い 浮き" },
+  { id: 83, kanji: "世の中よ 道こそなけれ 思ひ入る 山の奥にも 鹿ぞ鳴くなる", hira: "よのなかよ みちこそなけれ おもひいる やまのおくにも しかぞなくなる", memo: "世の中よ 山の奥も" },
+  { id: 84, kanji: "ながらへば またこのごろや しのばれむ 憂しと見し世ぞ 今は恋しき", hira: "ながらへば またこのごろや しのばれむ うしとみしよぞ いまはこひしき", memo: "長良川に 牛がいる" },
+  { id: 85, kanji: "夜もすがら もの思ふころは 明けやらで 閨のひまさへ つれなかりけり", hira: "よもすがら ものおもふころは あけやらで ねやのひまさへ つれなかりけり", memo: "よも（用め）ねーや" },
+  { id: 86, kanji: "嘆けとて 月やはものを 思はする かこち顔なる わが涙かな", hira: "なげけとて つきやはものを おもはする かこちがほなる わがなみだかな", memo: "嘆け 過去" },
+  { id: 87, kanji: "村雨の 露もまだひぬ まきの葉に 霧たちのぼる 秋の夕暮", hira: "むらさめの つゆもまだひぬ まきのはに きりたちのぼる あきのゆふぐれ", memo: "村の 霧" },
+  { id: 88, kanji: "難波江の 芦のかりねの ひとよゆゑ みをつくしてや 恋ひわたるべき", hira: "なにはえの あしのかりねの ひとよゆゑ みをつくしてや こひわたるべき", memo: "難波江の 身を尽くした恋" },
+  { id: 89, kanji: "玉の緒よ 絶えなば絶えね ながらへば 忍ぶることの 弱りもぞする", hira: "たまのをよ たえなばたえね ながらへば しのぶることの よわりもぞする", memo: "玉野 しのぶ" },
+  { id: 90, kanji: "見せばやな 雄島のあまの 袖だにも 濡れにぞ濡れし 色は変はらず", hira: "みせばやな をじまのあまの そでだにも ぬれにぞぬれし いろはかはらず", memo: "店 濡れる" },
+  { id: 91, kanji: "きりぎりす 鳴くや霜夜の さむしろに 衣かたしき ひとりかも寝む", hira: "きりぎりす なくやしもよの さむしろに ころもかたしき ひとりかもねむ", memo: "きりぎりす 衣服は固い" },
+  { id: 92, kanji: "わが袖は 潮干に見えぬ 沖の石の 人こそ知らね 乾く間もなし", hira: "わがそでは しほひにみえぬ おきのいしの ひとこそしらね かわくまもなし", memo: "わが袖は 人こそ知らねえ" },
+  { id: 93, kanji: "世の中は 常にもがもな 渚漕ぐ あまの小舟の 綱手かなしも", hira: "よのなかは つねにもがもな なぎさこぐ あまのをぶねの つなでかなしも", memo: "よのなかは あまの" },
+  { id: 94, kanji: "み吉野の 山の秋風 さ夜ふけて ふるさと寒く 衣うつなり", hira: "みよしのの やまのあきかぜ さよふけて ふるさとさむく ころもうつなり", memo: "見よ ふるさと" },
+  { id: 95, kanji: "おほけなく うき世の民に おほふかな わが立つ杣に 墨染の袖", hira: "おほけなく うきよのたみに おほふかな わがたつそまに すみぞめのそで", memo: "大きな ワガタ" },
+  { id: 96, kanji: "花さそふ 嵐の庭の 雪ならで ふりゆくものは わが身なりけり", hira: "はなさそふ あらしのにはの ゆきならで ふりゆくものは わがみなりけり", memo: "花誘う ふり" },
+  { id: 97, kanji: "来ぬ人を まつほの浦の 夕なぎに 焼くや藻塩の 身もこがれつつ", hira: "こぬひとを まつほのうらの ゆふなぎに やくやもしほの みもこがれつつ", memo: "来ぬ人を 焼く" },
+  { id: 98, kanji: "風そよぐ ならの小川の 夕暮は みそぎぞ夏の しるしなりける", hira: "かぜそよぐ ならのをがはの ゆふぐれは みそぎぞなつの しるしなりける", memo: "風そよぐ みそ" },
+  { id: 99, kanji: "人も惜し 人も恨めし あぢきなく 世を思ふゆゑに もの思ふ身は", hira: "ひともをし ひともうらめし あぢきなく よをおもふゆゑに ものおもふみは", memo: "人も よを思う" },
+  { id: 100, kanji: "ももしきや 古き軒端の しのぶにも なほあまりある 昔なりけり", hira: "ももしきや ふるきのきばの しのぶにも なほあまりある むかしなりけり", memo: "ももひき な余り" }
+];
+/* ===== ここまで ===== */
+
+const $=s=>document.querySelector(s);
+const kata2hira=s=>s.replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
+const norm=s=>kata2hira(String(s).normalize("NFKC").toLowerCase()).replace(/\s+/g,"");
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ranges=[["すべて",1,100],["1〜20番",1,20],["21〜40番",21,40],["41〜60番",41,60],["61〜80番",61,80],["81〜100番",81,100]];
+let cur=ranges[0];
+ranges.forEach(r=>{const b=document.createElement("button");b.textContent=r[0];if(r===cur)b.className="on";
+ b.onclick=()=>{cur=r;document.querySelectorAll("#ranges button").forEach(x=>x.classList.toggle("on",x===b));render()};$("#ranges").appendChild(b)});
+function hl(text,q){const t=esc(text);if(!q)return t;
+ // 空白を除いた検索語で、空白をまたいでもマーク
+ const raw=text,n=kata2hira(raw.normalize("NFKC").toLowerCase());let out="",i=0;
+ const idx=[];for(let j=0;j<n.length;j++)if(!/\s/.test(n[j]))idx.push(j);
+ const flat=idx.map(j=>n[j]).join("");const pos=flat.indexOf(q);
+ if(pos<0)return t;const s=idx[pos],e=idx[pos+q.length-1]+1;
+ return esc(raw.slice(0,s))+"<mark>"+esc(raw.slice(s,e))+"</mark>"+esc(raw.slice(e))}
+function render(){
+ const q=norm($("#q").value.replace(/番/g,""));
+ const rawq=norm($("#q").value);
+ const list=hyakuninData.filter(d=>d.id>=cur[1]&&d.id<=cur[2]).filter(d=>{
+  if(!rawq)return true;
+  return norm(d.id+"番").includes(rawq)||String(d.id)===q||norm(d.kanji).includes(rawq)||norm(d.hira).includes(rawq)||norm(d.memo).includes(rawq)});
+ const sk=$("#sk").checked,sh=$("#sh").checked,sm=$("#sm").checked;
+ $("#count").textContent=list.length+" 首を表示中（登録 "+hyakuninData.length+"/100）";
+ $("#list").innerHTML=list.length?list.map(d=>`<article class="card"><div class="num">${d.id}</div>
+  ${sk?`<div class="k">${hl(d.kanji,rawq)}</div>`:""}${sh?`<div class="h">${hl(d.hira,rawq)}</div>`:""}
+  ${sm?`<div class="m">${hl(d.memo,rawq)}</div>`:""}</article>`).join(""):'<div class="none">見つかりませんでした</div>'}
+["#q","#sk","#sh","#sm"].forEach(s=>$(s).addEventListener("input",render));
+document.querySelectorAll("nav button[data-t]").forEach(b=>b.onclick=()=>{
+ document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+ document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id===b.dataset.t+"-p"))});
+render();
+const rules=[
+["① 語中・語尾の「は・ひ・ふ・へ・ほ」は「わ・い・う・え・お」","言葉の途中や最後にあるは行はわ行で読みます。最初の文字はそのまま読みます。",[["あはれ","あわれ"],["こひ","こい"],["いふ","いう"],["おもへば","おもえば"],["なほ","なお"]]],
+["② 「ゐ・ゑ・を」は「い・え・お」","今は使わない仮名も、助詞の「を」も、現代の「い・え・お」で発音します。",[["くもゐ","くもい"],["こゑ","こえ"],["をぐらやま","おぐらやま"]]],
+["③ 特別なつづり","文字と発音が大きく変わる言葉に注意します。",[["ほすてふ","ほすちょう"],["けふ","きょう"],["ねむ・らむ","ねん・らん"]],"語尾の「む」は「ん」と読みます。"],
+["④ 濁点がなくても濁って読む","札やプリントに濁点がなくても、意味どおり濁音で読みます。",[["こひしかるへき","こいしかるべき"],["みつくくるとは","みずくくるとは"]]]];
+$("#pt").innerHTML=rules.map(r=>`<div class="pt"><h3>${r[0]}</h3><p>${r[1]}</p><div class="scroll"><table><tr><th>書いてある（歴史的仮名遣い）</th><th></th><th>読み方（現代仮名遣い）</th></tr>${r[2].map(e=>`<tr><td class="old">${e[0]}</td><td class="arw">→</td><td class="new">${e[1]}</td></tr>`).join("")}</table></div>${r[3]?`<div class="tip">${r[3]}</div>`:""}</div>`).join("")+
+`<div class="pt"><h3>⑤ 取り手へのワンポイント</h3><div class="tip">耳で「お」と聞こえても、札は「<span class="old">を</span>」かもしれません（例：<span class="old">を</span>ぐらやま）。</div><div class="tip">耳で「ん」と聞こえても、札に「ん」はなく、必ず「<span class="old">む</span>」と書かれています。</div></div>`;
+// 更新内容：updates.txt を読み込む
+fetch("updates.txt?"+Date.now()).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{
+ const blocks=t.split(/^##\s*/m).filter(x=>x.trim());
+ $("#log").innerHTML=blocks.map(b=>{const L=b.trim().split(/\r?\n/);const [v,...d]=L[0].split(/\s+/);
+  const items=L.slice(1).map(x=>x.replace(/^[-・*]\s*/,"").trim()).filter(Boolean);
+  return `<div class="ver"><h3>${esc(v)}<small>${esc(d.join(" "))}</small></h3><ul>${items.map(i=>"<li>"+esc(i)+"</li>").join("")}</ul></div>`}).join("")
+}).catch(()=>{$("#log").textContent="更新内容を読み込めませんでした（GitHub Pages上で表示されます）"});
+</script>
+</body>
+</html>
